@@ -8,6 +8,10 @@ The code does not have to be on your computer: `hierax https://github.com/owner/
 
 The pictures are of [`samples/bookshop`](../samples), an invented application with a React page and a Python API in separate containers. Try it with `hierax samples/bookshop`.
 
+**What a stranger reaches**: an arrow from whoever connects to each open request, and from there to the tables it reads.
+
+![An example bookshop: anyone can delete a book and read the customers](pictures/stranger.png)
+
 **The whole system**: who connects, what is in front, each container with its networks and ports, the databases and the services outside.
 
 ![Containers, networks, ports and outside services](pictures/system.png)

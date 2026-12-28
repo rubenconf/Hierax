@@ -4,7 +4,7 @@
 
 A skill for Claude Code that draws your project as a map (screens, API, tables, containers, ports) and marks what someone without an account can reach.
 
-![An example bookshop: anyone can delete a book and read the customers](docs/pictures/stranger.png)
+![Hierax on an example bookshop: the system, the inside of its API, what a stranger reaches, the tables and the known CVEs](docs/pictures/hierax.gif)
 
 ## Install
 
