@@ -50,7 +50,7 @@ func (p *project) file(f *source, x stretch) *source {
 	}
 	base := path.Dir(f.route)
 	if f.is(x.a, "base_path") && f.is(x.a+1, "(") {
-		base, x = ".", stretch{"", x.a + 2, f.par[x.a+1]}
+		base, x = p.home, stretch{"", x.a + 2, f.par[x.a+1]}
 	} else if f.is(x.a, "__DIR__") {
 		x.a += 2
 	} else if f.is(x.a, "dirname") && f.is(x.a+2, "__DIR__") {

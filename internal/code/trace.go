@@ -608,7 +608,7 @@ func (x *body) shows(name string, i int) {
 }
 
 func (t *tracer) screen(view string) *calls.Function {
-	n := view
+	n := strings.TrimPrefix(view, t.p.home)
 	for _, s := range []string{"resources/views/", "resources/js/Pages/", "resources/js/pages/"} {
 		n = strings.TrimPrefix(n, s)
 	}

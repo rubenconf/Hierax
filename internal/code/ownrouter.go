@@ -33,6 +33,9 @@ type methodRange struct {
 
 func (p *project) ownRoutes() (routers []*source) {
 	for _, r := range sorted(p.sources) {
+		if p.ofLaravel(r) {
+			continue
+		}
 		x := &ownRouter{project: p, f: p.sources[r], path: map[string]bool{}, method: map[string]bool{}}
 		x.variables()
 		before := len(p.r.Routes)

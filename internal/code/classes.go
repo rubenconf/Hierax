@@ -48,6 +48,8 @@ type project struct {
 	views     map[string]bool
 	loaded    map[string]bool
 	loading   map[string]bool
+	home      string
+	apart     []string
 }
 
 func (f *source) site(i int) string { return f.route + ":" + strconv.Itoa(int(f.ts[i].l)) }

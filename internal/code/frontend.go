@@ -53,7 +53,7 @@ func (p *project) linkUp(fs []frontFile) {
 				if strings.HasPrefix(m[0], "url(") && strings.HasSuffix(u, "/") && len(u) > 1 {
 					u += "{{x}}"
 				}
-				if p.r.Laravel && !strings.HasPrefix(u, "/") {
+				if p.ofLaravel(f.route) && !strings.HasPrefix(u, "/") {
 					continue
 				}
 				method := "GET"

@@ -32,8 +32,8 @@ var (
 func (p *project) viewOf(n string) string {
 	n = strings.ReplaceAll(n, ".", "/")
 	for _, x := range []string{"resources/views/" + n + ".blade.php", "resources/views/" + n + "/index.blade.php", "resources/js/Pages/" + n + ".vue", "resources/js/pages/" + n + ".vue", "resources/js/Pages/" + n + ".tsx", "resources/js/pages/" + n + ".tsx", "resources/js/Pages/" + n + ".jsx"} {
-		if p.views[x] {
-			return x
+		if p.views[p.home+x] {
+			return p.home + x
 		}
 	}
 	return ""
@@ -60,8 +60,8 @@ func (p *project) screens(fs []frontFile) {
 			put(p.viewOf("livewire." + m[1]))
 		}
 		for _, m := range allIn(inVite, f.text, "resources/js/") {
-			if p.views[m[1]] {
-				put(m[1])
+			if p.views[p.home+m[1]] {
+				put(p.home + m[1])
 			}
 		}
 		for _, m := range allIn(field, f.text, "<input", "<textarea", "<select") {
@@ -83,7 +83,7 @@ func (p *project) pieces() {
 			p.r.Pieces = append(p.r.Pieces, Piece{t, n, s})
 		}
 	}
-	if f := p.sources["config/services.php"]; f != nil {
+	if f := p.sources[p.home+"config/services.php"]; f != nil {
 		for i := range f.ts {
 			if f.is(i, "return") && f.is(i+1, "[") {
 				for _, x := range f.list(stretch{"", i + 1, f.par[i+1] + 1}) {
@@ -93,7 +93,7 @@ func (p *project) pieces() {
 		}
 	}
 	for _, r := range sorted(p.sources) {
-		if p.r.Laravel && !strings.HasPrefix(r, "app/") {
+		if own, ok := p.inLaravel(r); ok && !strings.HasPrefix(own, "app/") {
 			continue
 		}
 		f := p.sources[r]

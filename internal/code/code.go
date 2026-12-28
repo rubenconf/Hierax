@@ -248,7 +248,8 @@ func (p *project) assemble(front []frontFile, security map[string]string) {
 	p.trace = p.tracer()
 	if p.r.Laravel {
 		p.laravel()
-	} else if !p.symfony(security) {
+	}
+	if (!p.r.Laravel || p.home != "") && !p.symfony(security) {
 		p.vanilla(func(name string) bool { return isFile(p.r.files, name) })
 	}
 	p.linkUp(front)

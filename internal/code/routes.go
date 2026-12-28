@@ -77,23 +77,38 @@ func (p *project) notice(s string) {
 	}
 }
 
+func (p *project) inLaravel(file string) (string, bool) {
+	own, ok := strings.CutPrefix(file, p.home)
+	return own, ok && p.r.Laravel
+}
+
+func (p *project) ofLaravel(file string) bool {
+	_, ok := p.inLaravel(file)
+	return ok || slices.ContainsFunc(p.apart, func(home string) bool { return strings.HasPrefix(file, home) })
+}
+
 func (p *project) laravel() {
+	for _, home := range p.apart {
+		p.notice("There is another Laravel application in " + home + ": its routes are not read. Open that folder to see it.")
+	}
 	for _, c := range p.classes {
 		if short(c.name) == "Kernel" {
 			p.kernel(c.f)
 		}
 	}
-	if f := p.sources["bootstrap/app.php"]; f != nil {
+	if f := p.sources[p.home+"bootstrap/app.php"]; f != nil {
 		p.startup(f)
 	}
 	for _, r := range sorted(p.sources) {
 		f := p.sources[r]
-		if !strings.HasPrefix(r, "routes/") && r != "bootstrap/app.php" && !strings.HasPrefix(r, "tests/") && !strings.HasPrefix(r, "resources/") {
+		own, ok := p.inLaravel(r)
+		if ok && !strings.HasPrefix(own, "routes/") && own != "bootstrap/app.php" && !strings.HasPrefix(own, "tests/") && !strings.HasPrefix(own, "resources/") {
 			p.routes(f, 0, len(f.ts), routeContext{}, false)
 		}
 	}
 	for _, group := range []string{"web", "api"} {
-		r, c := "routes/"+group+".php", routeContext{mw: []Quote{{group, "routes/" + group + ".php:1", true}}}
+		r := p.home + "routes/" + group + ".php"
+		c := routeContext{mw: []Quote{{group, r + ":1", true}}}
 		if group == "api" {
 			c.prefix = "api"
 		}
@@ -102,7 +117,8 @@ func (p *project) laravel() {
 		}
 	}
 	for _, r := range sorted(p.sources) {
-		if path.Dir(r) != "routes" || p.loaded[r] || r == "routes/console.php" || r == "routes/channels.php" {
+		own, ok := p.inLaravel(r)
+		if !ok || path.Dir(own) != "routes" || p.loaded[r] || own == "routes/console.php" || own == "routes/channels.php" {
 			continue
 		}
 		before := len(p.r.Routes)
@@ -209,7 +225,7 @@ func (p *project) kernel(f *source) {
 
 func (p *project) routes(f *source, a, b int, ctx routeContext, inRoutes bool) {
 	for i := a; i < b; i++ {
-		if g := p.included(f, i); g != nil && (inRoutes || path.Dir(g.route) == "routes") {
+		if g := p.included(f, i); g != nil && (inRoutes || path.Dir(g.route) == p.home+"routes") {
 			p.reads(g, ctx)
 			continue
 		}
@@ -526,6 +542,9 @@ func (p *project) vanilla(isFile func(string) bool) {
 	roots, noPublic := map[string]string{}, false
 	routers := p.ownRoutes()
 	for _, r := range sorted(p.sources) {
+		if p.ofLaravel(r) {
+			continue
+		}
 		app := p.application(r, isFile)
 		root, known := roots[app]
 		if !known {

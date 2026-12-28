@@ -26,9 +26,35 @@ type walk struct {
 }
 
 func newWalk(ctx context.Context, root fs.FS) *walk {
-	_, err := fs.Stat(root, "artisan")
-	r := &Result{Laravel: err == nil}
-	return &walk{ctx: ctx, root: root, r: r, p: newProject(r), vars: map[string]*Variable{}}
+	homes := laravelHomes(root)
+	r := &Result{Laravel: len(homes) > 0}
+	p := newProject(r)
+	if r.Laravel {
+		p.home, p.apart = homes[0], homes[1:]
+	}
+	return &walk{ctx: ctx, root: root, r: r, p: p, vars: map[string]*Variable{}}
+}
+
+const deepestHome = 3
+
+func laravelHomes(root fs.FS) (homes []string) {
+	fs.WalkDir(root, ".", func(name string, d fs.DirEntry, err error) error {
+		folder, file := path.Split(name)
+		switch {
+		case err != nil:
+			return nil
+		case d.IsDir() && (folders.Skip(name) || strings.Count(name, "/") >= deepestHome):
+			return fs.SkipDir
+		case !d.IsDir() && file == "artisan" && (folder == "" || isFile(root, folder+"bootstrap/app.php")):
+			homes = append(homes, folder)
+		}
+		return nil
+	})
+	slices.SortStableFunc(homes, func(a, b string) int { return strings.Count(a, "/") - strings.Count(b, "/") })
+	if slices.Contains(homes, "") {
+		return homes[:1]
+	}
+	return homes
 }
 
 func (w *walk) visit(rel string, d fs.DirEntry, err error) error {
@@ -81,8 +107,8 @@ func (w *walk) source(rel string, b []byte) {
 		w.php = append(w.php, rel)
 		w.p.indexFile(f)
 	}
-	isBuilt := strings.HasPrefix(rel, "public/build/") || strings.HasSuffix(rel, ".min.js")
-	if (!isPHP || isView || !w.r.Laravel) && !isBuilt {
+	isBuilt := strings.HasPrefix(strings.TrimPrefix(rel, w.p.home), "public/build/") || strings.HasSuffix(rel, ".min.js")
+	if (!isPHP || isView || !w.p.ofLaravel(rel)) && !isBuilt {
 		w.p.views[rel] = true
 		w.front = append(w.front, frontFile{rel, text})
 		w.r.print(rel, b)
@@ -114,7 +140,7 @@ func (w *walk) readVariables(rel string, b []byte) {
 		for _, m := range inPHP.FindAllSubmatch(line, -1) {
 			x := w.variable(string(m[2]))
 			x.WasRead = append(x.WasRead, site)
-			if w.r.Laravel && string(m[1]) == "env" && !strings.HasPrefix(rel, "config/") {
+			if own, ok := w.p.inLaravel(rel); ok && string(m[1]) == "env" && !strings.HasPrefix(own, "config/") {
 				x.OutsideConfig = append(x.OutsideConfig, site)
 			}
 		}

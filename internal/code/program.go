@@ -20,7 +20,7 @@ func (p *project) program() {
 		fn.Says = says(x.Access)
 		out.Triggers = append(out.Triggers, calls.Trigger{Kind: "request", Text: fn.Name, F: fn})
 		for _, u := range x.UsedFrom {
-			if !strings.HasPrefix(u.Text, "resources/") {
+			if !strings.HasPrefix(u.Text, p.home+"resources/") {
 				continue
 			}
 			s := screens[u.Text]

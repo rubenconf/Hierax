@@ -77,7 +77,7 @@ The second time is faster: what the AI reviewed is kept, with a checksum of each
 
 - It never says that an application is secure. It says what it found, where, and what it did not look at.
 - It does not know whether each user only reaches what is theirs. It tells you where to look.
-- Laravel is only followed when it is at the root of the project, not in a folder inside it.
+- Laravel is followed in whatever folder it is. If a project has several Laravel applications, only one is followed and the others are told.
 - "No check was found" can be wrong. It was 2 times out of 79 in the public projects it was tried on.
 - It does not connect to an MCP server nor start one: the tools of the ones it uses are read in the package that npm or PyPI publish, without running it. Those of a remote server are not known. The tools that an application offers are read in TypeScript, JavaScript and Python.
 - In a running web, what its server asks of others cannot be seen from outside. Only what the browser asks for is listed.

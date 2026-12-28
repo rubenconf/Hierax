@@ -3,9 +3,12 @@ package code
 import (
 	"context"
 	"fmt"
+	"io/fs"
+	"os"
 	"slices"
 	"strings"
 	"testing"
+	"testing/fstest"
 )
 
 func summary(r *Result) (s []string) {
@@ -122,5 +125,62 @@ func TestLexer(t *testing.T) {
 	q := "v1:$x o1:= s1:it's o1:; o2:#[ i2:Table o2:( s2:t o2:) o2:] v3:$h o3:= s3:  select {$x} o5:; v6:$y o6:-> i6:z o6:( s6:a $x o6:) o6:; n6:1"
 	if s := strings.Join(g, " "); s != q {
 		t.Errorf("\ngot  %s\nwant %s", s, q)
+	}
+}
+
+func inFolder(t *testing.T, root fstest.MapFS, folder, from string) {
+	t.Helper()
+	files := os.DirFS(from)
+	fs.WalkDir(files, ".", func(name string, d fs.DirEntry, err error) error {
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !d.IsDir() {
+			b, _ := fs.ReadFile(files, name)
+			root[folder+name] = &fstest.MapFile{Data: b}
+		}
+		return nil
+	})
+}
+
+func TestLaravelInsideAFolder(t *testing.T) {
+	alone, err := Analyze(context.Background(), "testdata/shop")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, folder := range []string{"backend/", "apps/server/"} {
+		root := fstest.MapFS{"web/src/main.js": {Data: []byte("fetch('/api/v1/stock')")}}
+		inFolder(t, root, folder, "testdata/shop")
+		r, err := AnalyzeFS(context.Background(), root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := strings.ReplaceAll(strings.Join(summary(r), "\n"), folder, "")
+		expected := strings.Replace(strings.Join(summary(alone), "\n"), "StockController@index | products | ", "StockController@index | products | web/src/main.js:1", 1)
+		if !r.Laravel || found != expected {
+			t.Errorf("%s:\n%s\nexpected:\n%s", folder, found, expected)
+		}
+	}
+}
+
+func TestLaravelBesideOtherPHP(t *testing.T) {
+	root := fstest.MapFS{"status/index.php": {Data: []byte("<?php echo 'ok';")}}
+	inFolder(t, root, "api/", "testdata/shop")
+	inFolder(t, root, "store/", "testdata/shop")
+	r, err := AnalyzeFS(context.Background(), root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pages := 0
+	for _, x := range r.Routes {
+		if strings.HasSuffix(x.Path, ".php") {
+			pages++
+			if x.Path != "/status/index.php" {
+				t.Errorf("a class of Laravel is not a page: %s", x.Path)
+			}
+		}
+	}
+	if pages != 1 || !strings.Contains(strings.Join(r.Notices, "\n"), "another Laravel application in store/") {
+		t.Errorf("pages = %d, notices = %q", pages, r.Notices)
 	}
 }
