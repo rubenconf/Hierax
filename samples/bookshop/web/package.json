@@ -1,0 +1,7 @@
+{
+  "name": "bookshop-web",
+  "private": true,
+  "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview --host --port 3000" },
+  "dependencies": { "axios": "0.21.1", "react": "18.2.0", "react-dom": "18.2.0", "react-router-dom": "6.4.0" },
+  "devDependencies": { "vite": "4.0.0" }
+}

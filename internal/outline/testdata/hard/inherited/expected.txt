@@ -1,0 +1,6 @@
+DELETE /inks/{id} = drop
+DELETE /pens/{id} = drop
+GET /inks = all
+GET /pens = all
+POST /pens = add
+call all -> load

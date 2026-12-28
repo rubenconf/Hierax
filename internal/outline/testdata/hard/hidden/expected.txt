@@ -1,0 +1,9 @@
+GET /csharp = Seen
+GET /java = shown
+GET /kotlin = answer
+GET /rust = seen
+GET /yes = real
+POST /java2 = next
+call next -> shown
+call start -> name
+may call start -> answer

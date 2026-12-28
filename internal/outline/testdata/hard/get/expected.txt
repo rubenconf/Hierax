@@ -1,0 +1,7 @@
+GET /boxes = get
+GET /boxes/{id} = get
+GET /pears = Get
+GET /plums = get
+call get -> get
+call Get -> Find
+call get -> find

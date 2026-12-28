@@ -1,0 +1,11 @@
+.tools/
+dist/
+samples/*
+!samples/README.md
+!samples/bookshop/
+!samples/parcels/
+*.local.*
+.claude/skills/*
+!.claude/skills/hierax/
+.claude/skills/hierax/bin/
+.claude/skills/hierax/maps/

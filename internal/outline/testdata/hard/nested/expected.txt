@@ -1,0 +1,12 @@
+GET /b = list
+GET /c = outer_c
+GET /d = OuterD
+POST /a
+call Local -> Deep
+call OuterD -> Local
+call helper -> deepest
+call local -> last
+call outer -> local
+call outer_c -> helper
+may call start -> keep
+may call start -> list
