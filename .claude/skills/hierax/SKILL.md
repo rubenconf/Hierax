@@ -10,7 +10,19 @@ The page shows and the chat explains. A program draws the map by reading the cod
 Answer in the language of the person.
 
 The program is in this skill's folder: `bin/hierax.exe` on Windows, `bin/hierax` on Mac and Linux. In the commands below, `hierax` is that file, with its whole path.
-If it is not there or does not start, say so and stop: do not draw the map on your own.
+If it is not there, this skill came without its program. Say so, ask whether to download it from the releases of `github.com/rubenconf/Hierax`, and only after a yes run this, which compares it with its published checksum first. Mac, Linux, and Bash on Windows:
+
+```bash
+cd "<skill folder>" && s=$(uname -s | tr A-Z a-z) && case $s in mingw*|msys*) s=windows;; esac && m=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && f=hierax-$s-$m.tar.gz && u=https://github.com/rubenconf/Hierax/releases/latest/download && curl -fsSLO "$u/$f" && curl -fsSLO "$u/SHA256SUMS" && grep "$f" SHA256SUMS > sum && { sha256sum -c sum 2>/dev/null || shasum -a 256 -c sum; } && tar -xzf "$f" --strip-components=1 hierax/bin && rm "$f" SHA256SUMS sum
+```
+
+PowerShell on Windows:
+
+```powershell
+Set-Location "<skill folder>"; $f = "hierax-windows-amd64.tar.gz"; $u = "https://github.com/rubenconf/Hierax/releases/latest/download"; curl.exe -fsSLO "$u/$f"; curl.exe -fsSLO "$u/SHA256SUMS"; $sum = (Select-String -Path SHA256SUMS -SimpleMatch $f).Line.Split(" ")[0]; if ((Get-FileHash $f).Hash -eq $sum) { & "$env:SystemRoot\System32\tar.exe" -xzf $f --strip-components=1 hierax/bin; Remove-Item $f, SHA256SUMS } else { "The checksum does not match" }
+```
+
+If they say no, the checksum does not match or the program does not start, say so and stop: do not draw the map on your own.
 
 ## 1. Open the map
 

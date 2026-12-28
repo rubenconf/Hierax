@@ -8,19 +8,27 @@ A skill for Claude Code that draws your project as a map (screens, API, tables, 
 
 ## Install
 
-**Mac and Linux**
+**With Node.js**
+
+```bash
+npx skills add rubenconf/Hierax -g -a claude-code
+```
+
+The first time you use it, it asks before downloading the program for your computer.
+
+**Mac and Linux**, without Node.js
 
 ```bash
 mkdir -p ~/.claude/skills && curl -fsSL "https://github.com/rubenconf/Hierax/releases/latest/download/hierax-$(uname -s | tr A-Z a-z)-$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar -xz -C ~/.claude/skills
 ```
 
-**Windows** (PowerShell)
+**Windows** (PowerShell), without Node.js
 
 ```powershell
 mkdir -Force "$HOME\.claude\skills" | Out-Null; curl.exe -fsSL -o "$env:TEMP\hierax.tar.gz" https://github.com/rubenconf/Hierax/releases/latest/download/hierax-windows-amd64.tar.gz; & "$env:SystemRoot\System32\tar.exe" -xzf "$env:TEMP\hierax.tar.gz" -C "$HOME\.claude\skills"
 ```
 
-Restart Claude Code if it was open. The same line updates it.
+Restart Claude Code if it was open. The last two also update it: run them again.
 
 ## Use
 
