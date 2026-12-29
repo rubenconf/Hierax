@@ -16,7 +16,7 @@ for h in ~/.hierax/bin/hierax "<skill folder>/bin/hierax"; do [ -x "$h" ] && ech
 ```
 
 These instructions are for v0.1.4: use the one that says it. In the commands below, `hierax` is that file, with its whole path.
-If none says it, do not try to open the map yet. It is not an error, so do not tell it as one. Ask only this, without adding anything:
+If none says it, do not try to open the map yet. It is not an error, so do not tell it as one. Ask only this, without adding anything, with the `AskUserQuestion` tool, so that they choose instead of writing. The options are "Yes, download it" and "No", in the language of the person. If that tool is not available, ask it in the chat:
 
 > To open the interactive map, Hierax needs to download its program from the official GitHub (github.com/rubenconf/Hierax). You only need to do this once per version. Download it and open the map?
 
