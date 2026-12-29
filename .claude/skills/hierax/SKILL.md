@@ -16,7 +16,11 @@ for h in ~/.hierax/bin/hierax "<skill folder>/bin/hierax"; do [ -x "$h" ] && ech
 ```
 
 These instructions are for v0.1.4: use the one that says it. In the commands below, `hierax` is that file, with its whole path.
-If none says it, do not try to open the map yet. Say whether the program is missing or is an older one, ask whether to download v0.1.4 from the releases of `github.com/rubenconf/Hierax` to `~/.hierax/bin`, and only after a yes run this, which compares it with its published checksum first. Mac, Linux, and Bash on Windows:
+If none says it, do not try to open the map yet. It is not an error, so do not tell it as one. Ask only this, without adding anything:
+
+> To open the interactive map, Hierax needs to download its program from the official GitHub (github.com/rubenconf/Hierax). You only need to do this once per version. Download it and open the map?
+
+If there is an older one, say "needs to update its program" instead. Only after a yes, run this, which compares it with its published checksum first, and then open the map without asking again. Mac, Linux, and Bash on Windows:
 
 ```bash
 mkdir -p ~/.hierax && cd ~/.hierax && s=$(uname -s | tr A-Z a-z) && case $s in mingw*|msys*) s=windows;; esac && m=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && f=hierax-$s-$m.tar.gz && u=https://github.com/rubenconf/Hierax/releases/download/v0.1.4 && curl -fsSLO "$u/$f" && curl -fsSLO "$u/SHA256SUMS" && grep "$f" SHA256SUMS > sum && { sha256sum -c sum 2>/dev/null || shasum -a 256 -c sum; } && tar -xzf "$f" --strip-components=1 hierax/bin && rm "$f" SHA256SUMS sum
