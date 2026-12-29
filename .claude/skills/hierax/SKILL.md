@@ -20,16 +20,23 @@ If none says it, do not try to open the map yet. It is not an error, so do not t
 
 > To open the interactive map, Hierax needs to download its program from the official GitHub (github.com/rubenconf/Hierax). You only need to do this once per version. Download it and open the map?
 
-If there is an older one, say "needs to update its program" instead. Only after a yes, run this, which compares it with its published checksum first, and then open the map without asking again. Mac, Linux, and Bash on Windows:
+If there is an older one, say "needs to update its program" instead. Only after a yes, run this, which compares it with the checksum written here first, and then open the map without asking again. Mac, Linux, and Bash on Windows:
 
 ```bash
-mkdir -p ~/.hierax && cd ~/.hierax && s=$(uname -s | tr A-Z a-z) && case $s in mingw*|msys*) s=windows;; esac && m=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && f=hierax-$s-$m.tar.gz && u=https://github.com/rubenconf/Hierax/releases/download/v0.1.4 && curl -fsSLO "$u/$f" && curl -fsSLO "$u/SHA256SUMS" && grep "$f" SHA256SUMS > sum && { sha256sum -c sum 2>/dev/null || shasum -a 256 -c sum; } && tar -xzf "$f" --strip-components=1 hierax/bin && rm "$f" SHA256SUMS sum
+mkdir -p ~/.hierax && cd ~/.hierax && s=$(uname -s | tr A-Z a-z) && case $s in mingw*|msys*) s=windows;; esac && m=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && f=hierax-$s-$m.tar.gz && case $s-$m in
+  darwin-amd64) h=5ab534c7503c6d89f1d0ffa92fc98052c8597171b2383f833da51e8354389dec;;
+  darwin-arm64) h=a017cfa12525fb3777b16a05cbea31c7de9095617bce3ed474a984243366ee41;;
+  linux-amd64) h=22d0ee29ad2c0f64863a72425c5e4c96fa71697512ee049337c4a9fe05b08c4d;;
+  linux-arm64) h=7c933e2664fa63870c77505dadf47311f34c02f7e52c383ae6c82f0fb3062eee;;
+  windows-amd64) h=bcab7c2af9d30ebf2d8d935f83f680d89679a4e52f7ab5759211af6b1cce77e9;;
+  *) echo "There is no program for $s-$m"; false;;
+esac && u=https://github.com/rubenconf/Hierax/releases/download/v0.1.4 && curl -fsSLO "$u/$f" && echo "$h  $f" > sum && { sha256sum -c sum 2>/dev/null || shasum -a 256 -c sum; } && tar -xzf "$f" --strip-components=1 hierax/bin && rm "$f" sum
 ```
 
 PowerShell on Windows:
 
 ```powershell
-New-Item -ItemType Directory -Force "$HOME\.hierax" | Out-Null; Set-Location "$HOME\.hierax"; $f = "hierax-windows-amd64.tar.gz"; $u = "https://github.com/rubenconf/Hierax/releases/download/v0.1.4"; curl.exe -fsSLO "$u/$f"; curl.exe -fsSLO "$u/SHA256SUMS"; $sum = (Select-String -Path SHA256SUMS -SimpleMatch $f).Line.Split(" ")[0]; if ((Get-FileHash $f).Hash -eq $sum) { & "$env:SystemRoot\System32\tar.exe" -xzf $f --strip-components=1 hierax/bin; Remove-Item $f, SHA256SUMS } else { "The checksum does not match" }
+New-Item -ItemType Directory -Force "$HOME\.hierax" | Out-Null; Set-Location "$HOME\.hierax"; $f = "hierax-windows-amd64.tar.gz"; $u = "https://github.com/rubenconf/Hierax/releases/download/v0.1.4"; curl.exe -fsSLO "$u/$f"; $sum = "bcab7c2af9d30ebf2d8d935f83f680d89679a4e52f7ab5759211af6b1cce77e9"; if ((Get-FileHash $f).Hash -eq $sum) { & "$env:SystemRoot\System32\tar.exe" -xzf $f --strip-components=1 hierax/bin; Remove-Item $f } else { "The checksum does not match" }
 ```
 
 An open map can stop the program from being replaced: ask them to close it. If they say no and there is an older one, use that one. With none, or if the checksum does not match or the program does not start, say so and stop: do not draw the map on your own.
