@@ -101,12 +101,8 @@ function showButtons() {
   $('overview').hidden = state.overview !== 'api';
   $('system').hidden = !state.system && !state.whole;
   $('structure').hidden = state.whole ? !state.structure && state.overview !== 'folders' : !state.drawing?.nodes.length;
-  const count = changes().length;
   $('versions').hidden = !state.packages?.length;
   $('versions').classList.toggle('live', !!state.checked?.findings.length);
-  $('changes').hidden = !count;
-  $('changes').classList.toggle('look', (state.effects || []).some(e => e.look));
-  $('changes').textContent = `${count} ${count === 1 ? 'change' : 'changes'}`;
 }
 
 function redraw(before, isReady) {
@@ -174,7 +170,6 @@ $('pick').onclick = chooseFolder;
 $('gear').onclick = () => settings($('settings').hidden);
 $('unfold').onclick = () => unfold(wantsSide = $('side').hidden);
 for (const [name, open] of Object.entries(OPENS)) $(name).onclick = () => { wantsSide = false; return open(); };
-$('changes').onclick = showChanges;
 $('export').onclick = () => exports($('formats').hidden);
 addEventListener('pointerdown', e => { if (!e.target.closest('#formats, #export')) exports(false); });
 $('more').onclick = () => scene.zoom(1.35);

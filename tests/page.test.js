@@ -204,11 +204,10 @@ addEventListener('load', async () => {
     await poll();
     const lit = s => document.querySelector(`[data-id=network].${s}`);
     say(lit('changed')?.since > 0 && lit('chosen') && howMany('.node.changed') === 1, 'what has just changed blinks, without losing what was being looked at');
-    document.getElementById('changes').click();
-    say(side.textContent === '2 changesMark as seen' && document.getElementById('changes').textContent === '2 changes' && lit('changed'), 'the changes light up on the map, and can be marked as seen');
-    response = { ...response, since: 'the last commit (abc)', effects: [{ what: 'removed', kind: 'access', subject: 'GET /x', text: 'asks for auth', site: 'web.php:3', look: true }] };
+    say(!/\d+ changes?/.test(document.body.textContent) && side.hidden, 'the page does not count the changes: they only light up on the map');
+    response = { ...response, version: 7.5, show: { n: 0.5, view: 'changes', places: [] } };
     await poll();
-    say(document.getElementById('changes').classList.contains('look'), 'the button of the changes warns when the application does something else');
+    say(side.textContent === 'Mark as seen' && lit('changed'), 'the chat can point at the changes, and they can be marked as seen');
     response = { ...response, version: 8 };
     await poll();
     say(lit('changed') && !lit('fresh'), 'it does not blink again for something else');
