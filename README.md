@@ -8,6 +8,20 @@ A skill for Claude Code that draws your project as a map (screens, API, tables, 
 
 ## Install
 
+**Mac and Linux**
+
+```bash
+mkdir -p ~/.claude/skills && curl -fsSL "https://github.com/rubenconf/Hierax/releases/latest/download/hierax-$(uname -s | tr A-Z a-z)-$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar -xz -C ~/.claude/skills
+```
+
+**Windows** (PowerShell)
+
+```powershell
+mkdir -Force "$HOME\.claude\skills" | Out-Null; curl.exe -fsSL -o "$env:TEMP\hierax.tar.gz" https://github.com/rubenconf/Hierax/releases/latest/download/hierax-windows-amd64.tar.gz; & "$env:SystemRoot\System32\tar.exe" -xzf "$env:TEMP\hierax.tar.gz" -C "$HOME\.claude\skills"
+```
+
+These two bring the program with them. To update, run them again.
+
 **With Node.js**
 
 ```bash
@@ -16,19 +30,7 @@ npx skills add rubenconf/Hierax -g -a claude-code
 
 The first time, and when there is a new version (`npx skills update hierax -g`), it asks before downloading the program for your computer. The program and your maps are in `~/.hierax`.
 
-**Mac and Linux**, without Node.js
-
-```bash
-mkdir -p ~/.claude/skills && curl -fsSL "https://github.com/rubenconf/Hierax/releases/latest/download/hierax-$(uname -s | tr A-Z a-z)-$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar -xz -C ~/.claude/skills
-```
-
-**Windows** (PowerShell), without Node.js
-
-```powershell
-mkdir -Force "$HOME\.claude\skills" | Out-Null; curl.exe -fsSL -o "$env:TEMP\hierax.tar.gz" https://github.com/rubenconf/Hierax/releases/latest/download/hierax-windows-amd64.tar.gz; & "$env:SystemRoot\System32\tar.exe" -xzf "$env:TEMP\hierax.tar.gz" -C "$HOME\.claude\skills"
-```
-
-Restart Claude Code if it was open. The last two also update it: run them again.
+Restart Claude Code if it was open.
 
 ## Use
 
