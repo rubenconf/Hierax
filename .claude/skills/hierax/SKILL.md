@@ -39,36 +39,36 @@ It downloads the last commit, reads it without writing its files and deletes it.
 
 A running web is opened the same way, with its address instead of the folder: `hierax -chat "https://shop.example.com"`. Only for one that they give, theirs or with permission: it tests it from outside, without data and without signing in.
 
-It opens in the browser by itself. Its output carries an address `http://127.0.0.1:PORT/#KEY`: keep it
-whole for the commands, but do not repeat it in the chat. If you already opened it in this conversation, use that one.
+It opens in the browser by itself. Its output gives the name of the map, such as `map-50745`: it is the `<map>` of the commands below. If you already opened it in this conversation, use that one.
+The address of the page has a key, and it stays in the program: do not look for it. If they closed the page, `hierax open <map>` opens it again.
 
 If only opening it was asked for, say so in one line, complete it (section "Complete the map with your own reading") and finish. Do not describe the map: only if something serious was found, add it in one line, with its file:line.
 Do it all by yourself: do not ask which model, which view or whether to go on.
 
 The map of each project is kept in `maps/`, inside this skill: the pieces stay in place between uses, and so does
-what was already asked. It holds no code. `hierax forget "<address>"` removes it: only when asked to.
+what was already asked. It holds no code. `hierax forget <map>` removes it: only when asked to.
 
 ## 2. The chat is the control
 
 The bar at the top holds the folder of the project, and its button "Choose folder" opens the file explorer to change to another one.
 
-Once the map is open, launch `hierax wait "<address>"` **in the background**. It ends when the person writes something in that bar, and its output says what:
+Once the map is open, launch `hierax wait <map>` **in the background**. It ends when the person writes something in that bar, and its output says what:
 
 - `ASKED ...`: a question. Answer it here as if they had written it in the chat, and `show` or `paint` it on the map. If it asks to change code, confirm it here first.
-- `OPENED ...`: another project or web is open now, at the same address. Complete it in the same way (section "Complete the map with your own reading") and say in one line that it is ready.
+- `OPENED ...`: another project or web is open now, in the same map. Complete it in the same way (section "Complete the map with your own reading") and say in one line that it is ready.
 
 Then launch it again, always one at a time and without telling it. If it ends because Hierax does not answer, the map was closed: do not launch it again.
 
 The person chooses here what the page shows. The classes are not listed on the page: they are listed here, by folder and file.
 
 ```bash
-hierax tree "<address>"                            # folders, files and classes of the project
-hierax tree "<address>" "app/Services"             # only a folder or a file; with a class, its functions
-hierax show "<address>" "app/Services/Orders"      # the page draws only that
-hierax show "<address>" "OrderService"             # a class with the ones that call it and the ones it calls
-hierax show "<address>" "UserService" "OrderService" # several at once: folders, files, classes or "POST /orders"
-hierax show "<address>" api "orders"               # a view: api [address, without the first bar], system [file of Docker] (everything together, containers with their code inside), access (without an account), account (with one), checks (what is asked for before answering), structure (its layers), data [table], versions, changes, map (the code piece by piece: the button Structure)
-hierax clear "<address>"                           # back to the start
+hierax tree <map>                            # folders, files and classes of the project
+hierax tree <map> "app/Services"             # only a folder or a file; with a class, its functions
+hierax show <map> "app/Services/Orders"      # the page draws only that
+hierax show <map> "OrderService"             # a class with the ones that call it and the ones it calls
+hierax show <map> "UserService" "OrderService" # several at once: folders, files, classes or "POST /orders"
+hierax show <map> api "orders"               # a view: api [address, without the first bar], system [file of Docker] (everything together, containers with their code inside), access (without an account), account (with one), checks (what is asked for before answering), structure (its layers), data [table], versions, changes, map (the code piece by piece: the button Structure)
+hierax clear <map>                           # back to the start
 ```
 
 Use what the conversation already knows: what is being built, what they are worried about and the files that have just been changed. Choose what to show by it, without asking again,
@@ -83,8 +83,8 @@ If `show` says that it can be several places, give them the list. Do not choose 
 When asked whether an application is safe, what is exposed or what someone can do in it, begin here:
 
 ```bash
-hierax stranger "<address>"                        # the page draws what is reached without an account, and this returns the list
-hierax show "<address>" account                    # the same for someone with any account
+hierax stranger <map>                        # the page draws what is reached without an account, and this returns the list
+hierax show <map> account                    # the same for someone with any account
 hierax stranger "<folder or web>"                  # only the list, without opening a map
 ```
 
@@ -100,15 +100,15 @@ hierax stranger "<folder or web>"                  # only the list, without open
 Before the first question, read the map once: it gives the names of the pieces and what was already asked.
 
 ```bash
-hierax map   "<address>"                           # the map as text: pieces, connections, network and endpoints
-hierax paint "<address>" "Pay" "OrderRepository"    # path from one place to another
-hierax paint "<address>" "OrderController"        # a single place
-hierax simulate "<address>" user web db web user # moves a pretend request through those places, in order
-hierax clear "<address>"                           # removes what is marked
+hierax map   <map>                           # the map as text: pieces, connections, network and endpoints
+hierax paint <map> "Pay" "OrderRepository"    # path from one place to another
+hierax paint <map> "OrderController"        # a single place
+hierax simulate <map> user web db web user # moves a pretend request through those places, in order
+hierax clear <map>                           # removes what is marked
 ```
 
 ```bash
-hierax changes "<address>"                         # what the application does differently since the last commit
+hierax changes <map>                         # what the application does differently since the last commit
 hierax changes "<project folder>"                  # the same without a map open
 ```
 
@@ -124,7 +124,7 @@ The tools that the application itself offers are requests with the method TOOL: 
 For each question about the project, paint first and then explain with what it returns.
 
 ```bash
-hierax cves  "<address>"                           # asks osv.dev for the known CVEs of the versions in use
+hierax cves  <map>                           # asks osv.dev for the known CVEs of the versions in use
 ```
 
 The side panel of the page only has the known CVEs, who is behind each name and the open ports, and pressing a piece leaves only its own. All the rest is told here, with file and line: requests, access, tables, layers, networks, changes and what was left out.
@@ -138,11 +138,11 @@ vulnerabilities, and say what is sent. With `-offline` neither this nor `behind`
 ### What is in production
 
 ```bash
-hierax behind "<address>"                          # who is behind each name the project uses: Cloudflare, Amazon...
-hierax addresses "<address>"                       # which address each container and network of Docker has now
-hierax docs "<address>" "<API or MCP server>"     # which of its endpoints or tools are used, deprecated or not documented
-hierax subdomains "<address>" "<domain>"           # the names under a domain, and where each one leads
-hierax ports  "<address>" "<server>"               # every TCP port of a server, by its address or its name
+hierax behind <map>                          # who is behind each name the project uses: Cloudflare, Amazon...
+hierax addresses <map>                       # which address each container and network of Docker has now
+hierax docs <map> "<API or MCP server>"     # which of its endpoints or tools are used, deprecated or not documented
+hierax subdomains <map> "<domain>"           # the names under a domain, and where each one leads
+hierax ports  <map> "<server>"               # every TCP port of a server, by its address or its name
 ```
 
 When a running web is opened, the map looks by itself for its subdomains and tries every port of that server, besides the usual addresses (`/admin`, `/backup`…) and forgotten files. The server can notice it: say so in one line when you open it.
@@ -178,10 +178,10 @@ When asked what happens with a request ("a user looks at their vote"), read the 
 - Between containers, each place is the next stop. To come back, repeat them the other way round.
 - In the code, give the address, then the points it has to go by, and where it ends: `"POST /users" people.read people.write UserController`. The calls in between are found by Hierax, which also returns
   from each one before going on to the next. A table takes `.read` or `.write`: without it, the shortest way wins, and an insert could show only the check that comes before it.
-- When asked how it is deployed or how people get in, look at which file of Docker is drawn: the note of `show "<address>" system` says it and names the others. The plain one is usually to develop. `show "<address>" system docker-stack.yml` changes it.
-- Pages and forms are places too: `paint "<address>" LoginForm customer` goes from the form to the table. The form is the name of its component.
+- When asked how it is deployed or how people get in, look at which file of Docker is drawn: the note of `show <map> system` says it and names the others. The plain one is usually to develop. `show <map> system docker-stack.yml` changes it.
+- Pages and forms are places too: `paint <map> LoginForm customer` goes from the form to the table. The form is the name of its component.
 - The system view opens with the zoom: containers, the pieces inside each one, and their classes with their functions. Tell the person to get close or away; the CLI does not move the zoom.
-- To go through both, use the names that `show "<address>" system` lists: `browser api "POST /orders" Controllers Storage orders`. It goes by layers, not function by function. If what matters is what the code does, use the way above.
+- To go through both, use the names that `show <map> system` lists: `browser api "POST /orders" Controllers Storage orders`. It goes by layers, not function by function. If what matters is what the code does, use the way above.
 - Read the function that does the work first, to give the points in the order they happen. What only happens on a condition is said as such.
 
 - Each stretch is checked against what is written. If it is refused, do not insist nor look for a detour: say that this connection does not appear, and where one can go from there.
@@ -217,11 +217,11 @@ When asked what happens with a request ("a user looks at their vote"), read the 
 The program reads what it recognizes; you complete it. Do it by yourself every time a project opens, before saying that it is ready:
 
 ```bash
-hierax review "<address>"                                     # what to check, and the code of the next requests without access control. Repeat it while there are any, five times at most
-hierax find   "<address>" "requireLogin"                      # where something is written; also in a repository that is not on this computer
-hierax code   "<address>" src/auth.ts:40                      # those lines, with the secrets hidden
-hierax note   "<address>" access "requireLogin" src/orders.ts:12 "POST /orders"   # what you have understood, of one request
-hierax note   "<address>" request "POST /orders" src/custom.ts:30                 # a request that the map does not have
+hierax review <map>                                     # what to check, and the code of the next requests without access control. Repeat it while there are any, five times at most
+hierax find   <map> "requireLogin"                      # where something is written; also in a repository that is not on this computer
+hierax code   <map> src/auth.ts:40                      # those lines, with the secrets hidden
+hierax note   <map> access "requireLogin" src/orders.ts:12 "POST /orders"   # what you have understood, of one request
+hierax note   <map> request "POST /orders" src/custom.ts:30                 # a request that the map does not have
 ```
 
 - What was reviewed and noted is kept with the map. When it opens again, `review` begins with "SINCE THE LAST TIME": it only gives the requests whose files have changed. Do not read again what it says is kept: with nothing left, the analysis is already done.
@@ -238,12 +238,12 @@ hierax note   "<address>" request "POST /orders" src/custom.ts:30               
 Every project writes its requests in its own way, but always in the same one. You read one line and understand it; Hierax looks for that form in all the code and checks each line. Do it before reviewing the access. `review` gives the words that take an address and are not on the map: start there, and use `find` when it gives none.
 
 ```bash
-hierax learn   "<address>" request src/routes/users.js:12 "GET /api/users/{id}"          # a line that declares one, and the whole request it gives, with what goes before
-hierax learn   "<address>" request routes.x:8 "GET /notes if index" "DELETE /notes/{id} if destroy"   # a line that gives several; "if" is for the lines that choose with that word
-hierax learn   "<address>" group routes.x:3 "api/v1"                                     # a block, or the note over a class, that puts something before what is inside
-hierax learn   "<address>" under src/index.js:36 "api/users" src/routes/users.js         # a line that hangs one file from an address; the others like it are found
-hierax learn   "<address>" access src/routes/users.js:14 "requireLogin" [file or folder] # what stops a stranger, where it is written or in all of that place
-hierax unlearn "<address>" "<word>"                                                      # forgets a lesson; with a file or a folder, leaves it out
+hierax learn   <map> request src/routes/users.js:12 "GET /api/users/{id}"          # a line that declares one, and the whole request it gives, with what goes before
+hierax learn   <map> request routes.x:8 "GET /notes if index" "DELETE /notes/{id} if destroy"   # a line that gives several; "if" is for the lines that choose with that word
+hierax learn   <map> group routes.x:3 "api/v1"                                     # a block, or the note over a class, that puts something before what is inside
+hierax learn   <map> under src/index.js:36 "api/users" src/routes/users.js         # a line that hangs one file from an address; the others like it are found
+hierax learn   <map> access src/routes/users.js:14 "requireLogin" [file or folder] # what stops a stranger, where it is written or in all of that place
+hierax unlearn <map> "<word>"                                                      # forgets a lesson; with a file or a folder, leaves it out
 ```
 
 - Blocks first (`group`, `under`), then the requests. In `group` and `under` the address goes without its first `/`.
@@ -256,10 +256,10 @@ hierax unlearn "<address>" "<word>"                                             
 If the text map has "READ ONLY IN PART", what does not appear may still be in the code: never say that there is none.
 
 ```bash
-hierax pending   "<address>"                                  # the next parts, with what there is to say about each one
-hierax note      "<address>" port 3000 src/main.rs:5          # notes what you have understood
-hierax models    "<address>"                                  # only if they want another model: the ones there are, and where the code goes with each
-hierax interpret "<address>" "<model>"                        # gives that one the next parts, and waits
+hierax pending   <map>                                  # the next parts, with what there is to say about each one
+hierax note      <map> port 3000 src/main.rs:5          # notes what you have understood
+hierax models    <map>                                  # only if they want another model: the ones there are, and where the code goes with each
+hierax interpret <map> "<model>"                        # gives that one the next parts, and waits
 ```
 
 You read them, without asking: run `pending` once the map is ready, decide each thing by the line that comes with it, open the file only if that is not enough, and note each one with one of the kinds `port`, `request`, `access`, `talks`, `table`, `file` or `runs`. What is none of them is not noted. Three times at most: if there is still something left, say how much when it matters.
@@ -268,6 +268,6 @@ is refused: do not insist, and tell it as not known. What is interpreted is alwa
 
 ## Who it talks to, and what is open
 
-The page only shows names, URLs and yes or no. When asked why, or where, read `hierax map "<address>"`: "WHO CAN REACH IT",
+The page only shows names, URLs and yes or no. When asked why, or where, read `hierax map <map>`: "WHO CAN REACH IT",
 "WHO IT TALKS TO", "OTHER ADDRESSES IN THE CODE" and "TO LOOK AT" bring the reason, the fix and the file:line.
 Open the code before calling something a hole: the map says what to look at, not that it can be exploited.

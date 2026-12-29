@@ -35,6 +35,7 @@ With a map open, from another terminal or from the chat:
   hierax changes <address>           tells what the application does differently since the last commit, and
                                      which requests use the code that has changed
   hierax wait <address>              waits until something is written in the bar of the page, a question or another project, and tells it
+  hierax open  <address>             opens its page in the browser again
   hierax clear <address>             removes what is marked
   hierax forget <address>            forgets the project that is open and deletes its saved map
   hierax cves  <address>             asks osv.dev for the known vulnerabilities of the packages in use:
@@ -74,7 +75,7 @@ What Hierax cannot read in depth can be interpreted by the model you choose. It 
                                      forgets one of those lessons, or leaves that file or folder out of them
   hierax note <address> <kind> <what> <file:line> [request]
                                      notes what the chat has read by itself, of the project or of one of its requests. It is drawn as interpreted
-The address is the one the program prints when it opens. "changes", "stranger" and "tree" also take a folder, and "stranger" a web, and then no map is needed.
+The address is what the program prints when it opens. With -chat it is a name, such as map-50745, so that the key of the page is not read by the chat. "changes", "stranger" and "tree" also take a folder, and "stranger" a web, and then no map is needed.
 `
 
 func command(args []string) (text string, ok bool, err error) {
@@ -87,7 +88,7 @@ func command(args []string) (text string, ok bool, err error) {
 		text, err = talk(rest[0], "GET", "/text", nil)
 	case args[0] == "tree" && (len(rest) == 1 || len(rest) == 2):
 		place := strings.Join(rest[1:], "")
-		if !strings.Contains(rest[0], "#") {
+		if !isMap(rest[0]) {
 			text, err = treeOf(context.Background(), rest[0], place)
 		} else {
 			text, err = talk(rest[0], "GET", "/tree?place="+url.QueryEscape(place), nil)
@@ -96,7 +97,7 @@ func command(args []string) (text string, ok bool, err error) {
 		text, err = talk(rest[0], "POST", "/show", map[string][]string{"what": rest[1:]})
 	case args[0] == "simulate" && len(rest) > 2:
 		text, err = talk(rest[0], "POST", "/trip", map[string][]string{"places": rest[1:]})
-	case args[0] == "stranger" && len(rest) == 1 && !strings.Contains(rest[0], "#"):
+	case args[0] == "stranger" && len(rest) == 1 && !isMap(rest[0]):
 		text, err = strangerOf(context.Background(), rest[0])
 	case args[0] == "stranger" && len(rest) == 1:
 		text, err = talk(rest[0], "POST", "/show", map[string][]string{"what": {"stranger"}})
@@ -119,6 +120,12 @@ func command(args []string) (text string, ok bool, err error) {
 	case args[0] == "wait" && len(rest) == 1:
 		for text == "" && err == nil {
 			text, err = talk(rest[0], "POST", "/wait", nil)
+		}
+	case args[0] == "open" && len(rest) == 1:
+		var address string
+		if address, err = wholeAddress(rest[0]); err == nil {
+			openBrowser(address)
+			text = "Opened in the browser.\n"
 		}
 	case args[0] == "clear" && len(rest) == 1:
 		text, err = talk(rest[0], "POST", "/clear", nil)
@@ -293,6 +300,10 @@ func changesOf(ctx context.Context, folder string) (string, error) {
 }
 
 func talk(address, method, route string, payload any) (string, error) {
+	address, err := wholeAddress(address)
+	if err != nil {
+		return "", err
+	}
 	u, err := url.Parse(address)
 	if err != nil || u.Scheme != "http" || u.Hostname() != "127.0.0.1" || u.Fragment == "" {
 		return "", fmt.Errorf("the address must be the one Hierax prints when it opens, in full")

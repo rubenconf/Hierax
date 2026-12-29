@@ -10,6 +10,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"runtime"
+	"syscall"
 	"time"
 
 	"hierax/internal/panel"
@@ -64,7 +65,7 @@ func main() {
 	if changed {
 		fmt.Printf("Port %d cannot be used; using another free one.\n", *port)
 	}
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	p := panel.New(l, saved.Folder())
 	if *byChat {
@@ -81,7 +82,14 @@ func main() {
 	}
 	srv := &http.Server{Handler: p, ReadHeaderTimeout: 5 * time.Second}
 	go srv.Serve(l)
-	fmt.Println("Hierax is at", p.Address())
+	shown := p.Address()
+	if *byChat {
+		if name, forget, err := hideAddress(shown); err == nil {
+			defer forget()
+			shown = name
+		}
+	}
+	fmt.Println("Hierax is at", shown)
 	fmt.Println("It can only be opened from this computer. Ctrl+C closes it; only the map stays, without code, in the \"maps\" folder.")
 	if !*noOpen {
 		openBrowser(p.Address())
