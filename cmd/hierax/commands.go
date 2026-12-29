@@ -84,6 +84,8 @@ func command(args []string) (text string, ok bool, err error) {
 	}
 	rest := args[1:]
 	switch {
+	case args[0] == "version" && len(rest) == 0:
+		text = version + "\n"
 	case args[0] == "map" && len(rest) == 1:
 		text, err = talk(rest[0], "GET", "/text", nil)
 	case args[0] == "tree" && (len(rest) == 1 || len(rest) == 2):

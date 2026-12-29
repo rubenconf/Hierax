@@ -14,7 +14,7 @@ A skill for Claude Code that draws your project as a map (screens, API, tables, 
 npx skills add rubenconf/Hierax -g -a claude-code
 ```
 
-The first time you use it, it asks before downloading the program for your computer.
+The first time, and when there is a new version (`npx skills update hierax -g`), it asks before downloading the program for your computer. The program and your maps are in `~/.hierax`.
 
 **Mac and Linux**, without Node.js
 

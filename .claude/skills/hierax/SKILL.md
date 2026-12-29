@@ -9,27 +9,33 @@ argument-hint: "[folder, repository, web or question] | stealth <web>"
 The page shows and the chat explains. A program draws the map by reading the code, without running it.
 Answer in the language of the person.
 
-The program is in this skill's folder: `bin/hierax.exe` on Windows, `bin/hierax` on Mac and Linux. In the commands below, `hierax` is that file, with its whole path.
-Look whether that file is there before launching anything. If it is not, this skill came without its program: do not try to open the map yet. Say so, ask whether to download it from the releases of `github.com/rubenconf/Hierax`, and only after a yes run this, which compares it with its published checksum first. Mac, Linux, and Bash on Windows:
+The program is `hierax` (`hierax.exe` on Windows). It is in `~/.hierax/bin`, or in `bin/` of this skill's folder. Look for it before launching anything:
 
 ```bash
-cd "<skill folder>" && s=$(uname -s | tr A-Z a-z) && case $s in mingw*|msys*) s=windows;; esac && m=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && f=hierax-$s-$m.tar.gz && u=https://github.com/rubenconf/Hierax/releases/latest/download && curl -fsSLO "$u/$f" && curl -fsSLO "$u/SHA256SUMS" && grep "$f" SHA256SUMS > sum && { sha256sum -c sum 2>/dev/null || shasum -a 256 -c sum; } && tar -xzf "$f" --strip-components=1 hierax/bin && rm "$f" SHA256SUMS sum
+for h in ~/.hierax/bin/hierax "<skill folder>/bin/hierax"; do [ -x "$h" ] && echo "$h $("$h" version 2>/dev/null)"; done; true
+```
+
+These instructions are for v0.1.4: use the one that says it. In the commands below, `hierax` is that file, with its whole path.
+If none says it, do not try to open the map yet. Say whether the program is missing or is an older one, ask whether to download v0.1.4 from the releases of `github.com/rubenconf/Hierax` to `~/.hierax/bin`, and only after a yes run this, which compares it with its published checksum first. Mac, Linux, and Bash on Windows:
+
+```bash
+mkdir -p ~/.hierax && cd ~/.hierax && s=$(uname -s | tr A-Z a-z) && case $s in mingw*|msys*) s=windows;; esac && m=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && f=hierax-$s-$m.tar.gz && u=https://github.com/rubenconf/Hierax/releases/download/v0.1.4 && curl -fsSLO "$u/$f" && curl -fsSLO "$u/SHA256SUMS" && grep "$f" SHA256SUMS > sum && { sha256sum -c sum 2>/dev/null || shasum -a 256 -c sum; } && tar -xzf "$f" --strip-components=1 hierax/bin && rm "$f" SHA256SUMS sum
 ```
 
 PowerShell on Windows:
 
 ```powershell
-Set-Location "<skill folder>"; $f = "hierax-windows-amd64.tar.gz"; $u = "https://github.com/rubenconf/Hierax/releases/latest/download"; curl.exe -fsSLO "$u/$f"; curl.exe -fsSLO "$u/SHA256SUMS"; $sum = (Select-String -Path SHA256SUMS -SimpleMatch $f).Line.Split(" ")[0]; if ((Get-FileHash $f).Hash -eq $sum) { & "$env:SystemRoot\System32\tar.exe" -xzf $f --strip-components=1 hierax/bin; Remove-Item $f, SHA256SUMS } else { "The checksum does not match" }
+New-Item -ItemType Directory -Force "$HOME\.hierax" | Out-Null; Set-Location "$HOME\.hierax"; $f = "hierax-windows-amd64.tar.gz"; $u = "https://github.com/rubenconf/Hierax/releases/download/v0.1.4"; curl.exe -fsSLO "$u/$f"; curl.exe -fsSLO "$u/SHA256SUMS"; $sum = (Select-String -Path SHA256SUMS -SimpleMatch $f).Line.Split(" ")[0]; if ((Get-FileHash $f).Hash -eq $sum) { & "$env:SystemRoot\System32\tar.exe" -xzf $f --strip-components=1 hierax/bin; Remove-Item $f, SHA256SUMS } else { "The checksum does not match" }
 ```
 
-If they say no, the checksum does not match or the program does not start, say so and stop: do not draw the map on your own.
+An open map can stop the program from being replaced: ask them to close it. If they say no and there is an older one, use that one. With none, or if the checksum does not match or the program does not start, say so and stop: do not draw the map on your own.
 
 ## 1. Open the map
 
 Launch it **in the background**, with the folder of the project (the current one if no other is given):
 
 ```bash
-"<skill folder>/bin/hierax" -chat "<project folder>"
+hierax -chat "<project folder>"
 ```
 
 `-chat` says that you are the model: nothing has to be set up, and no other one starts by itself.
@@ -45,7 +51,7 @@ The address of the page has a key, and it stays in the program: do not look for 
 If only opening it was asked for, say so in one line, complete it (section "Complete the map with your own reading") and finish. Do not describe the map: only if something serious was found, add it in one line, with its file:line.
 Do it all by yourself: do not ask which model, which view or whether to go on.
 
-The map of each project is kept in `maps/`, inside this skill: the pieces stay in place between uses, and so does
+The map of each project is kept in `maps/`, beside that `bin/`: the pieces stay in place between uses, and so does
 what was already asked. It holds no code. `hierax forget <map>` removes it: only when asked to.
 
 ## 2. The chat is the control
